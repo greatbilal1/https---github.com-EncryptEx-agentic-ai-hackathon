@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank KYC & Transaction Monitoring Risk Engine</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-icon">🛡️</div>
+            <div class="brand-text">
+                <h1>VALIANT RETAIL BANK • AML & KYC RISK ENGINE</h1>
+                <p>Individual Customer Risk Scoring & Real-Time Transaction Monitoring</p>
+            </div>
+        </div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-target="tab-customers">Customer Monitoring</button>
+            <button class="nav-tab" data-target="tab-simulator">Risk Simulator</button>
+            <button class="nav-tab" data-target="tab-rules">AML Typology Guide</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- KPI Metrics Grid -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Active Retail Customers</div>
+                <div class="kpi-value" id="kpi-total-cust">0</div>
+                <div class="kpi-sub">Individual accounts monitored</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Transactions Analyzed</div>
+                <div class="kpi-value" id="kpi-total-tx">0</div>
+                <div class="kpi-sub">SWIFT, ACH, POS, ATM, Crypto</div>
+            </div>
+            <div class="kpi-card high">
+                <div class="kpi-label">Active AML Alerts</div>
+                <div class="kpi-value" id="kpi-total-alerts">0</div>
+                <div class="kpi-sub">Rule-based anomaly breaches</div>
+            </div>
+            <div class="kpi-card crit">
+                <div class="kpi-label">High & Critical Risk</div>
+                <div class="kpi-value" id="kpi-high-crit">0</div>
+                <div class="kpi-sub">Priority EDD & SAR filing candidates</div>
+            </div>
+        </section>
+
+        <!-- TAB 1: Customer Monitoring -->
+        <div id="tab-customers" class="tab-content">
+            <div class="controls-bar">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Search by name, ID, nationality, occupation, or archetype...">
+                </div>
+                <div class="tier-filters">
+                    <button class="filter-btn active" data-tier="ALL">All Tiers</button>
+                    <button class="filter-btn" data-tier="CRITICAL">Critical</button>
+                    <button class="filter-btn" data-tier="HIGH">High</button>
+                    <button class="filter-btn" data-tier="MEDIUM">Medium</button>
+                    <button class="filter-btn" data-tier="LOW">Low</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Customer Name</th>
+                            <th>Citizenship (Res)</th>
+                            <th>Occupation</th>
+                            <th>Risk Tier</th>
+                            <th>Score (0-100)</th>
+                            <th>Monitoring Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customer-table-body">
+                        <!-- Populated dynamically via app.js -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 2: Interactive Live Risk Simulator -->
+        <div id="tab-simulator" class="tab-content" style="display: none;">
+            <div style="margin-bottom: 20px;">
+                <h2 style="font-size: 20px; margin-bottom: 6px;">Live Individual Customer Risk Engine Simulator</h2>
+                <p style="color: var(--text-secondary); font-size: 13px;">Test the multi-pillar scoring model by varying KYC demographics, watchlist findings, products, and injecting suspicious transaction typologies.</p>
+            </div>
+
+            <div class="simulator-form">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" id="sim-fname" value="Alexandre">
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" id="sim-lname" value="Vance">
+                </div>
+                <div class="form-group">
+                    <label>Citizenship Country Code</label>
+                    <select id="sim-citizenship">
+                        <option value="US">US - United States (Low Risk)</option>
+                        <option value="GB">GB - United Kingdom (Low Risk)</option>
+                        <option value="DE">DE - Germany (Low Risk)</option>
+                        <option value="NG">NG - Nigeria (FATF Greylist)</option>
+                        <option value="KY">KY - Cayman Islands (Offshore Secrecy)</option>
+                        <option value="VG">VG - British Virgin Islands (Offshore)</option>
+                        <option value="SY">SY - Syria (FATF Greylist)</option>
+                        <option value="IR">IR - Iran (FATF Call for Action / Blacklist)</option>
+                        <option value="KP">KP - North Korea (FATF Blacklist)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Country of Residence</label>
+                    <select id="sim-residence">
+                        <option value="US">US - United States</option>
+                        <option value="GB">GB - United Kingdom</option>
+                        <option value="DE">DE - Germany</option>
+                        <option value="SG">SG - Singapore</option>
+                        <option value="AE">AE - United Arab Emirates</option>
+                        <option value="KY">KY - Cayman Islands</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tax Residence Country</label>
+                    <select id="sim-tax">
+                        <option value="US">US - United States</option>
+                        <option value="GB">GB - United Kingdom</option>
+                        <option value="DE">DE - Germany</option>
+                        <option value="KY">KY - Cayman Islands (Offshore Mismatch)</option>
+                        <option value="PA">PA - Panama</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Occupation & Sector</label>
+                    <select id="sim-occupation">
+                        <option value="SOFTWARE_ENGINEER">Software Engineer (Low Risk)</option>
+                        <option value="PHYSICIAN_DOCTOR">Physician / Doctor (Low Risk)</option>
+                        <option value="ACCOUNTANT_CERTIFIED">Certified Accountant (Low Risk)</option>
+                        <option value="STUDENT">University Student (Mule Target)</option>
+                        <option value="USED_CAR_DEALER">Used Car Dealer (Medium Risk Cash)</option>
+                        <option value="NIGHTCLUB_RESTAURANT_OWNER">Nightclub / Hospitality Owner (Cash Intensive)</option>
+                        <option value="IMPORT_EXPORT_TRADER">Import / Export Trader (Trade Risk)</option>
+                        <option value="CRYPTO_BROKER">Crypto Broker / VASP (High Risk)</option>
+                        <option value="CASINO_OPERATOR">Casino / Gambling Operator (High Risk)</option>
+                        <option value="POLITICIAN_SENIOR">Senior Public Official (PEP)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Declared Annual Income (USD)</label>
+                    <input type="number" id="sim-income" value="95000">
+                </div>
+                <div class="form-group">
+                    <label>Declared Net Worth (USD)</label>
+                    <input type="number" id="sim-networth" value="280000">
+                </div>
+                <div class="form-group">
+                    <label>Declared Expected Monthly Turnover (USD)</label>
+                    <input type="number" id="sim-turnover" value="6000">
+                </div>
+                <div class="form-group">
+                    <label>Declared Max Single Transaction (USD)</label>
+                    <input type="number" id="sim-maxtx" value="2500">
+                </div>
+                <div class="form-group">
+                    <label>Account Purpose & Nature</label>
+                    <select id="sim-purpose">
+                        <option value="SALARY_AND_LIVING_EXPENSES">Salary & Household Living Expenses (Low Risk)</option>
+                        <option value="PERSONAL_SAVINGS">Personal Savings & Wealth Accumulation</option>
+                        <option value="CROSS_BORDER_REMITTANCES">Cross-Border Family Remittances (Medium Risk)</option>
+                        <option value="INVESTMENT_WEALTH_GROWTH">Investment & Wealth Growth</option>
+                        <option value="CRYPTO_ASSET_TRADING">Crypto Asset Trading & Arbitrage (High Risk)</option>
+                        <option value="GAMBLING_PROCEEDS">Gambling / Wagering Proceeds (High Risk)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Onboarding Channel</label>
+                    <select id="sim-channel">
+                        <option value="BRANCH_IN_PERSON">In-Branch Face-to-Face Biometric (Lowest Risk)</option>
+                        <option value="DIGITAL_EKYC_BIOMETRIC">Digital App with Biometric Liveness</option>
+                        <option value="DIGITAL_WEB_BASIC">Web Portal Basic Submission</option>
+                        <option value="THIRD_PARTY_INTRODUCER">Third-Party Intermediary Introduced (Higher Risk)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>PEP Screening Status</label>
+                    <select id="sim-pep">
+                        <option value="NONE">Clean (Not a PEP)</option>
+                        <option value="DOMESTIC_PEP">Domestic PEP (State / National Official)</option>
+                        <option value="FOREIGN_PEP">Foreign PEP (Mandatory Statutory EDD)</option>
+                        <option value="PEP_ASSOCIATE">Family Member / Associate of PEP</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Adverse Media Screening</label>
+                    <select id="sim-media">
+                        <option value="NONE">Clean (No Derogatory Media)</option>
+                        <option value="FINANCIAL_CRIME">Financial Crime / Money Laundering Dossier</option>
+                        <option value="FRAUD">Fraud / Tax Evasion Indictment</option>
+                        <option value="CORRUPTION_BRIBERY">Corruption & Bribery Investigation</option>
+                        <option value="REGULATORY_ENFORCEMENT">Past Regulatory Enforcement Action</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Sanctions List Screening</label>
+                    <select id="sim-sanction">
+                        <option value="CLEAN">Clean (No Watchlist Hit)</option>
+                        <option value="FALSE_POSITIVE_RESOLVED">False Positive Resolved</option>
+                        <option value="CONFIRMED_HIT">Confirmed OFAC / UN Sanctions Hit (Immediate Freeze)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Inject Transaction Monitoring Typology</label>
+                    <select id="sim-scenario">
+                        <option value="NONE">Normal Baseline Transactions Only</option>
+                        <option value="STRUCTURING">Structuring / Smurfing (4 cash deposits @ $9,400-$9,800)</option>
+                        <option value="MULE">Money Mule ($35k wire in, 95% drained to Crypto in 24h)</option>
+                        <option value="BLACKLIST">FATF Blacklist Wire ($48k transfer with Iran)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="grid-column: span 2;" id="sim-products">
+                    <label style="margin-bottom: 6px;">Banking Products Held</label>
+                    <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px;">
+                        <label><input type="checkbox" value="CURRENT_ACCOUNT" checked> Checking Account</label>
+                        <label><input type="checkbox" value="SAVINGS_ACCOUNT" checked> Savings Account</label>
+                        <label><input type="checkbox" value="MULTI_CURRENCY_WALLET"> Multi-Currency Wallet</label>
+                        <label><input type="checkbox" value="INTERNATIONAL_WIRE_SERVICE"> International Wire Service</label>
+                        <label><input type="checkbox" value="CRYPTO_GATEWAY_ACCESS"> Crypto Gateway Access</label>
+                        <label><input type="checkbox" value="CASH_DEPOSIT_SERVICE"> Cash Deposit Counter</label>
+                        <label><input type="checkbox" value="PRIVATE_BANKING_WEALTH"> Private Banking Wealth</label>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="run-simulation-btn">Run Real-Time Risk Engine Scoring</button>
+            </div>
+
+            <div id="simulation-result" style="display: none; margin-top: 24px;"></div>
+        </div>
+
+        <!-- TAB 3: AML Typologies Guide -->
+        <div id="tab-rules" class="tab-content" style="display: none;">
+            <div style="max-width: 900px; line-height: 1.6;">
+                <h2 style="font-size: 20px; margin-bottom: 16px;">Regulatory Governance & Typology Framework</h2>
+                
+                <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-bottom: 16px;">
+                    <h3 style="color: var(--accent-blue); font-size: 16px; margin-bottom: 8px;">1. Multi-Pillar Risk Engine Methodology</h3>
+                    <p style="color: var(--text-secondary); font-size: 13px;">
+                        The platform scores retail individual customers on a 0–100 scale using four regulatory pillars:
+                    </p>
+                    <ul style="color: var(--text-secondary); font-size: 13px; margin: 10px 0 10px 20px;">
+                        <li><strong>Customer KYC & Demographics (30% weight):</strong> Nationality, residency, tax residency mismatch, PEP screening, adverse media, and inherent occupation risk.</li>
+                        <li><strong>Purpose & Nature (15% weight):</strong> Declared relationship purpose, wealth-to-income plausibility, and expected turnover alignment.</li>
+                        <li><strong>Products & Channels (15% weight):</strong> High-risk product exposure (crypto gateways, international wires, cash desks) and non-face-to-face onboarding channels.</li>
+                        <li><strong>Transaction Monitoring & Behavior (40% weight):</strong> Ongoing automated rule heuristics, typology detectors, and profile velocity deviations.</li>
+                    </ul>
+                </div>
+
+                <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-bottom: 16px;">
+                    <h3 style="color: var(--tier-high); font-size: 16px; margin-bottom: 8px;">2. Monitored AML Typologies</h3>
+                    <div style="display: grid; gap: 12px; font-size: 13px; color: var(--text-secondary);">
+                        <div>
+                            <strong style="color: var(--text-primary);">Structuring / Smurfing (31 U.S.C. § 5324):</strong>
+                            Depositing multiple tranches of cash or wire just below the $10,000 reporting threshold (e.g. $8,500 - $9,900) within 14 days to evade CTR reporting.
+                        </div>
+                        <div>
+                            <strong style="color: var(--text-primary);">Money Mule / Rapid Movement of Funds:</strong>
+                            Inbound high-value wire followed by immediate disbursement (>= 85% of funds) within 48 hours to crypto exchanges or third parties, leaving a negligible balance.
+                        </div>
+                        <div>
+                            <strong style="color: var(--text-primary);">Sanctions & FATF Blacklist Corridors:</strong>
+                            Direct transactions to/from FATF Call for Action jurisdictions (North Korea, Iran, Myanmar) or greylisted countries (Syria, Yemen, etc.).
+                        </div>
+                        <div>
+                            <strong style="color: var(--text-primary);">Turnover Profile Deviation:</strong>
+                            Actual transactional turnover exceeding declared expected monthly turnover by 2.5x, 5.0x, or 10.0x.
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px;">
+                    <h3 style="color: var(--tier-low); font-size: 16px; margin-bottom: 8px;">3. Risk Tier Directives</h3>
+                    <ul style="color: var(--text-secondary); font-size: 13px; margin: 10px 0 10px 20px;">
+                        <li><strong style="color: var(--tier-low);">LOW (0 - 34.9):</strong> Standard Due Diligence (SDD), regular 36-month refresh, automated watchlist screening.</li>
+                        <li><strong style="color: var(--tier-med);">MEDIUM (35 - 59.9):</strong> Periodic 12-month review, identity verification validity tracking.</li>
+                        <li><strong style="color: var(--tier-high);">HIGH (60 - 84.9):</strong> Mandatory Enhanced Due Diligence (EDD), source of wealth audit, senior management PEP approval.</li>
+                        <li><strong style="color: var(--tier-crit);">CRITICAL (85 - 100):</strong> Outbound payment freeze, immediate MLRO escalation, mandatory SAR/STR filing to FIU.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Customer 360 Drawer Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="dossier-panel">
+            <div class="dossier-header">
+                <div>
+                    <h2 style="font-size: 16px; text-transform: uppercase; color: var(--accent-blue);">Compliance Dossier</h2>
+                    <p style="font-size: 12px; color: var(--text-secondary);">Individual Customer 360 Risk File</p>
+                </div>
+                <button class="close-btn" id="close-dossier">&times;</button>
+            </div>
+            <div class="dossier-body" id="dossier-content">
+                <!-- Dynamically loaded via app.js -->
+            </div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

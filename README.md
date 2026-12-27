@@ -4,12 +4,24 @@ A modular, production-grade synthetic banking customer generation platform and m
 
 Built in compliance with international regulatory guidance, including **FATF 40 Recommendations** (Customer Due Diligence & Politically Exposed Persons), **31 U.S. Code § 5324** (Structuring evasion thresholds), and global sanctions frameworks.
 
+All customers and transactions are **generated, not real**, and the bank name is made up.
+
+![The monitoring dashboard with generated customers](docs/images/screenshot.png)
+
+```mermaid
+flowchart LR
+  G[Generate customers and transactions] --> R[Score risk and raise alerts]
+  R --> D[(SQLite)]
+  D --> C[CSV exports]
+  D --> W[Web dashboard]
+```
+
 ---
 
 ## 🏛️ System Architecture
 
 ```
-KYC idea/
+.
 ├── config/
 │   ├── jurisdictions.py      # FATF Blacklist/Greylist, Offshore Secrecy, Low-risk OECD
 │   ├── occupations.py        # Inherent AML/CFT industry and occupation risk levels
@@ -148,7 +160,7 @@ Open **http://localhost:8080** in your browser to view:
 * **Typology Guide:** Regulatory context and governance frameworks.
 
 ### 6. Run Automated Test Suite
-Run the 21 test cases:
+Run the test suite:
 ```bash
 python -m unittest discover tests
 ```
